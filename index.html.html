@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volleyball Bracket Challenge</title>
+<meta name="description" content="Pick the NCAA Division I women's volleyball championship bracket and climb the leaderboard.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313203a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f2b800'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#eef2f7; --surface:#ffffff; --surface-2:#f6f8fb; --ink:#13203a; --muted:#5b6780; --line:#d5dce8;
+  --accent:#1f4fd6; --accent-ink:#ffffff; --ball:#f2b800; --band:#13203a; --band-ink:#f4f6fb;
+  --good:#11865a; --good-bg:#e3f5ec; --bad:#c23a3a; --bad-bg:#fbe9e9;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0c1322; --surface:#16203a; --surface-2:#1b2744; --ink:#e8edf7; --muted:#9aa6bf; --line:#2a3758;
+  --accent:#6d93ff; --accent-ink:#0c1322; --ball:#ffc929; --band:#060b16; --band-ink:#eef2fa;
+  --good:#4fd39a; --good-bg:#12392b; --bad:#ff7b7b; --bad-bg:#3d1a1f; color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+header.band{background:var(--band);color:var(--band-ink)}
+header .wrap{padding-block:22px 18px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,44px);line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+h1 .yr{color:var(--ball)}
+.sub{margin:6px 0 0;opacity:.8;font-size:14px}
+.hright{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.lockchip{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border:1px solid rgba(255,255,255,.25);border-radius:4px;white-space:nowrap}
+.lockchip b{color:var(--ball);font-weight:700}
+.acct{display:flex;align-items:center;gap:10px;font-size:14px}
+.acct img{width:28px;height:28px;border-radius:50%}
+.acct button{font:inherit;font-weight:600;border-radius:5px;padding:7px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--band-ink)}
+.acct button.go{background:var(--ball);color:#13203a;border-color:var(--ball)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:14px}
+nav.tabs a{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:10px 14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ball)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:20px 48px;display:flex;flex-direction:column;gap:18px}
+.notice{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;color:var(--muted)}
+.notice strong{color:var(--ink)}
+.notice ol{margin:8px 0 0;padding-left:1.2em}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.spacer{flex:1}
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input[type=text],input[type=datetime-local],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-width:0}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;width:100%;resize:vertical}
+button.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:5px;padding:8px 14px;cursor:pointer;min-height:40px}
+button.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.status{font-size:13px;color:var(--muted)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:inherit;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;min-height:36px}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scorebar{display:flex;flex-wrap:wrap;gap:8px 28px;font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column}
+.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stat .v{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.05}
+.bracket-box{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.rounds{display:grid;grid-template-columns:repeat(4,minmax(168px,1fr));gap:14px;min-width:740px}
+.rounds.ff{grid-template-columns:repeat(3,minmax(190px,1fr));min-width:620px}
+.rhead{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.rhead span:last-child{color:var(--accent)}
+.col{display:flex;flex-direction:column;gap:10px}
+.games{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:10px}
+.game{border:1px solid var(--line);border-radius:6px;background:var(--surface-2);overflow:hidden}
+.game .meta{font-size:11px;color:var(--muted);padding:3px 8px 0;display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums}
+.team{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:14px;text-align:left;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);padding:6px 8px;min-height:34px}
+.team:first-of-type{border-top:0}
+button.team{cursor:pointer}
+button.team:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.team .seed{font-family:var(--display);font-weight:700;font-size:13px;color:var(--muted);width:18px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.team .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .mark{font-size:12px;font-weight:700;flex:none}
+.team.empty .nm{color:var(--muted);font-style:italic}
+.team.picked{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:600}
+.team.picked .mark{color:var(--accent)}
+.team.right{background:var(--good-bg);color:var(--good);font-weight:600}
+.team.wrong{background:var(--bad-bg);color:var(--bad)}
+.team.wrong .nm,.team.dead .nm{text-decoration:line-through}
+.team.dead{color:var(--muted)}
+.team.won{font-weight:700}
+.team.won .mark{color:var(--good)}
+.champ{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:2px solid var(--ball);border-radius:8px;padding:18px 12px;background:var(--surface-2)}
+.champ .k{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-size:14px}
+.champ .v{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1}
+table.lb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lb-box{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table.lb th{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.lb td{padding:10px 12px;border-bottom:1px solid var(--line)}
+table.lb tr:last-child td{border-bottom:0}
+table.lb .n{text-align:right}
+table.lb tr.me td{background:color-mix(in srgb,var(--ball) 14%,transparent)}
+.rank{font-family:var(--display);font-weight:800;font-size:20px}
+.who{display:flex;align-items:center;gap:8px;min-width:0}
+.who img{width:24px;height:24px;border-radius:50%;flex:none;background:var(--line)}
+.who .t{display:flex;flex-direction:column;min-width:0}
+.who .t small{color:var(--muted)}
+.link{color:var(--accent);cursor:pointer;text-decoration:underline;background:none;border:0;font:inherit;padding:0;text-align:left}
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+.help{font-size:13px;color:var(--muted);margin:0;max-width:70ch}
+.points{font-size:13px;color:var(--muted);margin:0}
+.points b{color:var(--ink);font-variant-numeric:tabular-nums}
+code{font-size:.92em;background:var(--surface-2);padding:1px 4px;border-radius:3px}
+@media (prefers-reduced-motion:no-preference){.team{transition:background-color .12s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Volleyball Bracket Challenge <span class="yr">2026</span></h1>
+      <p class="sub" id="subline">NCAA Division I women's volleyball championship · 64 teams</p>
+    </div>
+    <div class="hright">
+      <div class="lockchip" id="lockchip">Picks lock at first serve</div>
+      <div class="acct" id="acct"></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" id="tabs">
+    <a href="#picks" data-view="picks">My bracket</a>
+    <a href="#leaders" data-view="leaders">Leaderboard</a>
+    <a href="#results" data-view="results">Results</a>
+    <a href="#setup" data-view="setup" hidden id="setupTab">Setup</a>
+  </nav>
+  <main id="main">
+    <div class="notice" id="loading">Loading the bracket…</div>
+  </main>
+</div>
+
+<script type="module">
+/* =====================================================================
+   1) PASTE YOUR FIREBASE CONFIG HERE (Firebase console → Project settings
+      → Your apps → Web app → "SDK setup and configuration" → Config).
+   2) PUT YOUR GOOGLE EMAIL IN ADMIN_EMAILS (and in firestore.rules).
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyA8ATR2PA_7iKJENbHx6WHVOUaDhU--qa4",
+  authDomain: "womens-volleyball-bracket.firebaseapp.com",
+  projectId: "womens-volleyball-bracket",
+  storageBucket: "womens-volleyball-bracket.firebasestorage.app",
+  messagingSenderId: "922870683968",
+  appId: "1:922870683968:web:487a75d1c073db2f59c2a5"
+};
+const ADMIN_EMAILS = ["billiotbraden@gmail.com"];
+
+/* The 2026 field, used until you save it from the Setup tab. */
+const DEFAULT_CONFIG = {"lockAt":"2026-12-03T21:00:00.000Z","lockAtMs":1796331600000,"regions":[{"name":"Nebraska Region"},{"name":"Louisville Region"},{"name":"Kentucky Region"},{"name":"Pittsburgh Region"}],"subtitle":"NCAA Division I women's volleyball championship · 64 teams · Final Four Dec. 17 & 20","teams":[{"name":"Nebraska","seed":1},{"name":"FDU","seed":null},{"name":"South Dakota St.","seed":null},{"name":"Miami (FL)","seed":8},{"name":"Texas","seed":5},{"name":"Pepperdine","seed":null},{"name":"Towson","seed":null},{"name":"TCU","seed":4},{"name":"Oregon","seed":3},{"name":"Cal Poly","seed":null},{"name":"Hawaii","seed":null},{"name":"Missouri","seed":6},{"name":"Western Ky.","seed":7},{"name":"Yale","seed":null},{"name":"Fairfield","seed":null},{"name":"Penn St.","seed":2},{"name":"SMU","seed":2},{"name":"UIW","seed":null},{"name":"Colorado","seed":null},{"name":"Illinois","seed":7},{"name":"UCLA","seed":6},{"name":"Colorado St.","seed":null},{"name":"San Diego","seed":null},{"name":"Arizona St.","seed":3},{"name":"Tennessee","seed":4},{"name":"Winthrop","seed":null},{"name":"Wright St.","seed":null},{"name":"North Carolina","seed":5},{"name":"Marquette","seed":8},{"name":"Bowling Green","seed":null},{"name":"Southeast Mo. St.","seed":null},{"name":"Louisville","seed":1},{"name":"Kentucky","seed":1},{"name":"Furman","seed":null},{"name":"Toledo","seed":null},{"name":"Washington","seed":8},{"name":"Baylor","seed":5},{"name":"Eastern Ky.","seed":null},{"name":"American","seed":null},{"name":"Purdue","seed":4},{"name":"Vanderbilt","seed":3},{"name":"Belmont","seed":null},{"name":"Lipscomb","seed":null},{"name":"Indiana","seed":6},{"name":"Creighton","seed":7},{"name":"Ball St.","seed":null},{"name":"New Hampshire","seed":null},{"name":"Wisconsin","seed":2},{"name":"Florida","seed":2},{"name":"Florida A&M","seed":null},{"name":"Ga. Southern","seed":null},{"name":"Stanford","seed":7},{"name":"Texas A&M","seed":6},{"name":"LMU (CA)","seed":null},{"name":"Utah Tech","seed":null},{"name":"BYU","seed":3},{"name":"Kansas","seed":4},{"name":"Tulsa","seed":null},{"name":"Georgia","seed":null},{"name":"Minnesota","seed":5},{"name":"Michigan St.","seed":8},{"name":"Dayton","seed":null},{"name":"Coppin St.","seed":null},{"name":"Pittsburgh","seed":1}],"times":{"r1g0":1796346000000,"r1g1":1796337000000,"r1g10":1796338800000,"r1g11":1796346000000,"r1g12":1796342400000,"r1g13":1796333400000,"r1g14":1796331600000,"r1g15":1796342400000,"r1g16":1796342400000,"r1g17":1796331600000,"r1g18":1796419800000,"r1g19":1796428800000,"r1g2":1796423400000,"r1g20":1796432400000,"r1g21":1796421600000,"r1g22":1796337000000,"r1g23":1796346000000,"r1g24":1796428800000,"r1g25":1796419800000,"r1g26":1796338800000,"r1g27":1796349600000,"r1g28":1796430600000,"r1g29":1796421600000,"r1g3":1796432400000,"r1g30":1796331600000,"r1g31":1796342400000,"r1g4":1796353200000,"r1g5":1796342400000,"r1g6":1796421600000,"r1g7":1796430600000,"r1g8":1796432400000,"r1g9":1796421600000,"r2g0":1796432400000,"r2g1":1796518800000,"r2g10":1796518800000,"r2g11":1796432400000,"r2g12":1796515200000,"r2g13":1796436000000,"r2g14":1796515200000,"r2g15":1796428800000,"r2g2":1796436000000,"r2g3":1796513400000,"r2g4":1796518800000,"r2g5":1796432400000,"r2g6":1796427000000,"r2g7":1796428800000,"r2g8":1796428800000,"r2g9":1796508000000,"r5g0":1797483600000,"r5g1":1797483600000,"r6g0":1797798600000}};
+
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+const ROUND_NAMES = ["First round","Second round","Regional semifinal","Regional final","National semifinal","Championship"];
+const PTS = [1,2,4,8,16,32];
+const GAMES_IN_ROUND = r => 64 >> r;
+const gid = (r,i) => "r"+r+"g"+i;
+
+const S = {
+  ready:false, fs:null, auth:null, api:null, user:null, uid:null, canEdit:false,
+  cfg:null, cfgSaved:false, results:{winners:{},scores:{}}, entries:{},
+  mine:{name:"",picks:{}}, mineLoaded:false,
+  view:"picks", region:0, viewing:null,
+  loaded:{cfg:false,res:false,ent:false}, offline:false, saveState:"", readOnlyWrites:false, fatal:null
+};
+
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const team = slot => (S.cfg && S.cfg.teams && S.cfg.teams[slot]) || null;
+const lockTime = () => S.cfg && S.cfg.lockAt ? new Date(S.cfg.lockAt) : null;
+const isLocked = () => { const t = lockTime(); return !!t && Date.now() >= t.getTime(); };
+function fmtTime(d){ try { return d.toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}); } catch(e){ return d.toISOString(); } }
+
+function participants(r,i,picks){ return r === 1 ? [2*i, 2*i+1] : [picks[gid(r-1,2*i)], picks[gid(r-1,2*i+1)]]; }
+function eliminated(){
+  const out = new Set(), w = S.results.winners || {};
+  for (let r=1;r<=6;r++) for (let i=0;i<GAMES_IN_ROUND(r);i++){
+    const win = w[gid(r,i)]; if (win == null) continue;
+    for (const s of participants(r,i,w)) if (s != null && s !== win) out.add(s);
+  }
+  return out;
+}
+function scoreOf(picks){
+  const w = S.results.winners || {}, dead = eliminated();
+  let score = 0, max = 0, correct = 0;
+  for (let r=1;r<=6;r++) for (let i=0;i<GAMES_IN_ROUND(r);i++){
+    const g = gid(r,i), p = picks[g];
+    if (w[g] != null){ if (p === w[g]){ score += PTS[r-1]; correct++; } }
+    else if (p != null && !dead.has(p)) max += PTS[r-1];
+  }
+  return {score, max:score+max, correct};
+}
+const pickCount = picks => Object.values(picks||{}).filter(v => v != null).length;
+function clearDownstream(picks, r, i, slot){
+  let rr = r+1, ii = i>>1;
+  while (rr <= 6){ const g = gid(rr,ii); if (picks[g] === slot){ delete picks[g]; rr++; ii >>= 1; } else break; }
+}
+
+/* ---------- data ---------- */
+const ref = path => S.api.doc(S.fs, ...path.split("/"));
+let saveTimer = null, saveChain = Promise.resolve();
+function queueSave(){
+  S.saveState = "Saving…"; renderSaveState();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const u = S.user;
+    const body = {name:S.mine.name.slice(0,60), picks:{...S.mine.picks}, updatedAt:new Date().toISOString(),
+      ownerName:(u && u.displayName) || "", photo:(u && u.photoURL) || ""};
+    saveChain = saveChain.then(() => S.api.setDoc(ref("entries/"+S.uid), body))
+      .then(() => { S.saveState = "Saved"; renderSaveState(); })
+      .catch(e => { S.saveState = e && e.code === "permission-denied" ? (isLocked() ? "Picks are locked." : "Couldn't save. The field may not be published yet.") : "Couldn't save. Check your connection and try again."; renderSaveState(); });
+  }, 700);
+}
+function renderSaveState(){ const el = document.getElementById("saveState"); if (el) el.textContent = S.saveState; }
+
+let resChain = Promise.resolve();
+function saveResults(){
+  const body = {winners:{...S.results.winners}, scores:{...(S.results.scores||{})}, updatedAt:new Date().toISOString()};
+  resChain = resChain.then(() => S.api.setDoc(ref("bracket/results"), body)).then(()=>setStatus("Saved")).catch(() => setStatus("Couldn't save the result. Try again."));
+}
+function setStatus(t){ const el = document.getElementById("resStatus"); if (el) el.textContent = t; }
+
+async function boot(){
+  if (String(firebaseConfig.apiKey).startsWith("PASTE")){ S.fatal = "config"; S.cfg = DEFAULT_CONFIG; render(); return; }
+  try{
+    const [appMod, authMod, fsMod] = await Promise.all([import(FB+"firebase-app.js"), import(FB+"firebase-auth.js"), import(FB+"firebase-firestore.js")]);
+    const app = appMod.initializeApp(firebaseConfig);
+    S.auth = authMod.getAuth(app); S.fs = fsMod.getFirestore(app);
+    S.api = {...authMod, ...fsMod};
+  }catch(e){ S.fatal = "load"; render(); return; }
+  S.ready = true;
+  S.api.onAuthStateChanged(S.auth, u => {
+    S.user = u; S.uid = u ? u.uid : null;
+    S.canEdit = !!(u && u.email && ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(u.email.toLowerCase()));
+    document.getElementById("setupTab").hidden = !S.canEdit;
+    S.mineLoaded = false;
+    if (u && S.entries[u.uid]){ const m = S.entries[u.uid]; S.mine = {name:String(m.name||""), picks:{...(m.picks||{})}}; S.mineLoaded = true; }
+    else if (!u) S.mine = {name:"",picks:{}};
+    renderAcct(); setView();
+  });
+  const timer = setTimeout(() => { S.offline = true; render(); }, 10000);
+  const done = k => { S.loaded[k] = true; if (S.loaded.cfg && S.loaded.res && S.loaded.ent){ clearTimeout(timer); S.offline = false; } render(); };
+  S.api.onSnapshot(ref("bracket/config"), s => { S.cfgSaved = s.exists(); S.cfg = s.exists() ? s.data() : DEFAULT_CONFIG; done("cfg"); }, () => { S.cfg = DEFAULT_CONFIG; done("cfg"); });
+  S.api.onSnapshot(ref("bracket/results"), s => { const d = s.exists() ? s.data() : null; S.results = {winners:{...(d&&d.winners||{})}, scores:{...(d&&d.scores||{})}}; done("res"); }, () => done("res"));
+  S.api.onSnapshot(S.api.collection(S.fs,"entries"), snap => {
+    const out = {}; snap.forEach(d => out[d.id] = d.data());
+    S.entries = out;
+    if (S.uid && out[S.uid] && !S.mineLoaded){ const m = out[S.uid]; S.mine = {name:String(m.name||""), picks:{...(m.picks||{})}}; }
+    if (S.uid) S.mineLoaded = true;
+    done("ent");
+  }, () => done("ent"));
+}
+
+async function signIn(){
+  try{ await S.api.signInWithPopup(S.auth, new S.api.GoogleAuthProvider()); }
+  catch(e){ if (e && e.code !== "auth/popup-closed-by-user") alert("Sign-in didn't work: " + (e.code || e.message)); }
+}
+function renderAcct(){
+  const el = document.getElementById("acct"); el.replaceChildren();
+  if (!S.ready) return;
+  if (S.user){
+    if (S.user.photoURL) el.append(h("img",{src:S.user.photoURL,alt:"",referrerpolicy:"no-referrer"}));
+    el.append(h("span",{text:S.user.displayName || S.user.email || "Signed in"}), h("button",{type:"button",onclick:()=>S.api.signOut(S.auth),text:"Sign out"}));
+  } else el.append(h("button",{type:"button",class:"go",onclick:signIn,text:"Sign in with Google"}));
+}
+
+/* ---------- views ---------- */
+const main = document.getElementById("main");
+function setView(){
+  const v = (location.hash||"#picks").slice(1);
+  S.view = ["picks","leaders","results","setup"].includes(v) ? v : "picks";
+  if (S.view === "setup" && !S.canEdit) S.view = "picks";
+  for (const a of document.querySelectorAll("#tabs a")){ if (a.dataset.view === S.view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
+  render();
+}
+function renderHeader(){
+  const chip = document.getElementById("lockchip"), t = lockTime();
+  chip.replaceChildren();
+  if (!t) chip.append("Lock time not set");
+  else if (isLocked()) chip.append(h("b",{text:"Picks locked"}), " · ", fmtTime(t));
+  else chip.append("Picks lock ", h("b",{text:fmtTime(t)}));
+  if (S.cfg && S.cfg.subtitle) document.getElementById("subline").textContent = S.cfg.subtitle;
+}
+function setupNotice(){
+  return h("div",{class:"notice"}, h("strong",{text:"Almost ready. "}),
+    S.fatal === "load" ? "The sign-in and database code couldn't load. Check your internet connection and refresh." :
+    ["This site needs its Firebase settings before people can sign in and save picks. Open index.html, paste your Firebase config at the top of the script, put your email in ADMIN_EMAILS, and upload it again. The SETUP.md file walks through it. The bracket below is a preview."]);
+}
+function render(){
+  renderHeader();
+  const kids = [];
+  if (S.fatal){ kids.push(setupNotice(), regionPills(), ...drawBracket({}, "view")); main.replaceChildren(...kids); return; }
+  if (!S.ready) return;
+  if (S.offline) kids.push(h("div",{class:"notice"}, h("strong",{text:"Still connecting. "}), "The bracket data hasn't arrived yet, so what you see may be out of date."));
+  if (S.canEdit && S.loaded.cfg && !S.cfgSaved) kids.push(h("div",{class:"notice"}, h("strong",{text:"Publish the field. "}), "You're the admin. Open Setup and click Save field once so picks can be saved. The 2026 field is already filled in."));
+  if (S.view === "setup") kids.push(...viewSetup());
+  else if (!S.cfg || !Array.isArray(S.cfg.teams) || S.cfg.teams.length !== 64) kids.push(h("div",{class:"notice"}, h("strong",{text:"The field isn't loaded yet. "}), "Check back soon."));
+  else if (S.view === "picks") kids.push(...viewPicks());
+  else if (S.view === "leaders") kids.push(...viewLeaders());
+  else if (S.view === "results") kids.push(...viewResults());
+  main.replaceChildren(...kids);
+}
+function regionPills(){
+  const names = (S.cfg.regions||[]).map((r,i) => r && r.name ? r.name : "Region "+(i+1));
+  names.push("Final Four");
+  return h("div",{class:"pills",role:"group","aria-label":"Bracket section"}, names.map((n,i) =>
+    h("button",{class:"pill",type:"button","aria-pressed":String(S.region===i),onclick:()=>{S.region=i;render();}, text:n})));
+}
+function drawBracket(picks, mode){
+  const w = S.results.winners || {}, dead = eliminated();
+  const editable = (mode === "pick" && !isLocked() && S.uid) || (mode === "results" && S.canEdit);
+  const src = mode === "results" ? w : picks;
+  function gameEl(r,i){
+    const g = gid(r,i), [a,b] = participants(r,i,src), chosen = src[g], actual = w[g];
+    const score = (S.results.scores||{})[g];
+    const rows = [a,b].map(slot => {
+      const t = slot != null ? team(slot) : null, cls = ["team"]; let mark = "";
+      if (!t) cls.push("empty");
+      else if (mode === "results"){ if (actual === slot){ cls.push("won"); mark = "W"; } else if (actual != null) cls.push("dead"); }
+      else if (chosen === slot){
+        if (actual != null){ if (actual === slot){ cls.push("right"); mark = "+"+PTS[r-1]; } else { cls.push("wrong"); mark = "✕"; } }
+        else if (dead.has(slot)){ cls.push("wrong"); mark = "✕"; }
+        else { cls.push("picked"); mark = "✓"; }
+      } else if (dead.has(slot) && r > 1) cls.push("dead");
+      const kids = [h("span",{class:"seed",text:t && t.seed ? t.seed : ""}), h("span",{class:"nm",text:t ? t.name : (r===1?"TBD":"Winner of previous match")}), h("span",{class:"mark",text:mark})];
+      if (editable && t) return h("button",{class:cls.join(" "),type:"button","aria-pressed":String(chosen===slot),"aria-label":(mode==="results"?"Mark winner: ":"Pick ")+t.name,onclick:()=>choose(mode,r,i,slot)}, kids);
+      return h("div",{class:cls.join(" ")}, kids);
+    });
+    const meta = [];
+    if (mode !== "results" && actual != null && chosen != null && actual !== chosen && team(actual)) meta.push(h("span",{text:"Won: "+team(actual).name}));
+    if (score) meta.push(h("span",{text:"Sets "+score}));
+    const when = S.cfg.times && S.cfg.times[g];
+    if (actual == null && when){ let s = ""; try { s = new Date(when).toLocaleString(undefined,{weekday:"short",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}); } catch(e){} if (s) meta.push(h("span",{text:s})); }
+    return h("div",{class:"game"}, meta.length ? h("div",{class:"meta"}, meta) : null, rows);
+  }
+  const column = (r, from, count) => h("div",{class:"col"},
+    h("div",{class:"rhead"}, h("span",{text:ROUND_NAMES[r-1]}), h("span",{text:mode==="results" ? "" : PTS[r-1]+(PTS[r-1]===1?" pt":" pts")})),
+    h("div",{class:"games"}, Array.from({length:count},(_,k)=>gameEl(r,from+k))));
+  if (S.region < 4){
+    const R = S.region;
+    return [h("div",{class:"bracket-box"}, h("div",{class:"rounds"}, [1,2,3,4].map(r => { const per = 16 >> r; return column(r, R*per, per); })))];
+  }
+  const cs = src[gid(6,0)], ct = cs != null ? team(cs) : null;
+  const regs = (S.cfg.regions||[]).map((r,i)=>r&&r.name?r.name:"Region "+(i+1));
+  return [h("p",{class:"help",text:`Semifinals: ${regs[0]} vs ${regs[1]}, and ${regs[2]} vs ${regs[3]}.`}),
+    h("div",{class:"bracket-box"}, h("div",{class:"rounds ff"}, column(5,0,2), column(6,0,1),
+      h("div",{class:"col"}, h("div",{class:"rhead"}, h("span",{text:"Champion"})),
+        h("div",{class:"champ"}, h("span",{class:"k",text:mode==="results"?"National champion":"Your champion"}), h("span",{class:"v",text:ct ? ct.name : "—"})))))];
+}
+function choose(mode, r, i, slot){
+  const g = gid(r,i);
+  if (mode === "results"){
+    const w = S.results.winners, prev = w[g];
+    if (prev === slot) delete w[g]; else { w[g] = slot; if (prev != null) clearDownstream(w, r, i, prev); }
+    render(); saveResults(); return;
+  }
+  const p = S.mine.picks, prev = p[g];
+  if (prev === slot) return;
+  p[g] = slot;
+  if (prev != null) clearDownstream(p, r, i, prev);
+  render(); queueSave();
+}
+function scoreBar(picks){
+  const s = scoreOf(picks), n = pickCount(picks);
+  const st = (k,v) => h("div",{class:"stat"}, h("span",{class:"k",text:k}), h("span",{class:"v",text:v}));
+  return h("div",{class:"scorebar"}, st("Points",s.score), st("Max possible",s.max), st("Correct picks",s.correct), st("Picks made",n+" / 63"));
+}
+function viewPicks(){
+  const out = [];
+  if (!S.uid){
+    out.push(h("div",{class:"notice row"}, h("span",null,h("strong",{text:"Sign in to make picks. "}),"Use your Google account. You can still browse the leaderboard and results."), h("span",{class:"spacer"}), h("button",{class:"btn primary",type:"button",onclick:signIn,text:"Sign in with Google"})));
+    out.push(regionPills(), ...drawBracket({}, "view"));
+    return out;
+  }
+  const locked = isLocked();
+  const nameIn = h("input",{type:"text",id:"bracketName",maxlength:"60",placeholder:"e.g. Block Party",value:S.mine.name,disabled:locked,oninput:e=>{S.mine.name = e.target.value; queueSave();}});
+  out.push(h("div",{class:"row"},
+    h("label",{class:"fld",for:"bracketName"}, "Bracket name", nameIn), h("span",{class:"spacer"}),
+    h("span",{class:"status",id:"saveState",text:locked ? "Picks are locked. Good luck!" : (S.saveState || "Tap a team to move it on. Picks save automatically.")})));
+  out.push(scoreBar(S.mine.picks));
+  out.push(h("p",{class:"points"}, "Scoring per correct pick: ", ROUND_NAMES.map((n,i)=>[n.toLowerCase()+" ", h("b",{text:PTS[i]}), i<5?" · ":""])));
+  out.push(regionPills(), ...drawBracket(S.mine.picks, "pick"));
+  return out;
+}
+function viewResults(){
+  const done = Object.keys(S.results.winners||{}).length;
+  return [h("div",{class:"row"},
+    h("p",{class:"help",text:S.canEdit ? "You can edit results. Tap the team that won each match; tap it again to clear. Everyone's scores update right away." : `${done} of 63 matches decided. Results update after each match.`}),
+    h("span",{class:"spacer"}), h("span",{class:"status",id:"resStatus"})),
+    regionPills(), ...drawBracket(S.results.winners, "results")];
+}
+function standings(){
+  const rows = Object.entries(S.entries).map(([id,d]) => ({id, d, name:String(d.name||""), picks:d.picks||{}, ...scoreOf(d.picks||{}), n:pickCount(d.picks)}));
+  rows.sort((a,b) => b.score-a.score || b.max-a.max || a.name.localeCompare(b.name));
+  let rank = 0, prev = null;
+  rows.forEach((r,i) => { if (!prev || prev.score !== r.score || prev.max !== r.max) rank = i+1; r.rank = rank; prev = r; });
+  return rows;
+}
+function viewLeaders(){
+  const out = [], locked = isLocked();
+  if (S.viewing && S.entries[S.viewing]){
+    const e = S.entries[S.viewing], isMe = S.viewing === S.uid;
+    if (!locked && !isMe){ S.viewing = null; return viewLeaders(); }
+    out.push(h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:()=>{S.viewing=null;render();},text:"← Back to leaderboard"}),
+      h("strong",{text:String(e.name||"") || "Untitled bracket"}), h("span",{class:"status",text:e.ownerName ? "by "+e.ownerName : ""})));
+    out.push(scoreBar(e.picks||{}), regionPills(), ...drawBracket(e.picks||{}, "view"));
+    return out;
+  }
+  const rows = standings();
+  out.push(h("p",{class:"help",text:locked ? "Tap a bracket to see its picks. Max possible counts points still available from picks whose team is alive." : "Everyone's picks stay hidden until the lock time. Then you can open any bracket."}));
+  if (!rows.length){ out.push(h("div",{class:"notice"}, h("strong",{text:"No brackets yet. "}), "Fill out yours under My bracket and it shows up here.")); return out; }
+  const tbody = h("tbody",null, rows.map(r => {
+    const champ = r.picks[gid(6,0)] != null ? team(r.picks[gid(6,0)]) : null;
+    const canOpen = locked || r.id === S.uid, title = r.name || "Untitled bracket";
+    const img = h("img",{alt:"",referrerpolicy:"no-referrer"}); if (r.d.photo && /^https:\/\//.test(r.d.photo)) img.src = r.d.photo;
+    return h("tr",{class:r.id===S.uid ? "me" : null},
+      h("td",null,h("span",{class:"rank",text:r.rank})),
+      h("td",null,h("div",{class:"who"}, img, h("span",{class:"t"},
+        canOpen ? h("button",{class:"link",type:"button",onclick:()=>{S.viewing=r.id;render();},text:title}) : h("span",{text:title}),
+        h("small",{text:r.id===S.uid ? "You" : (r.d.ownerName || "")})))),
+      h("td",{text:locked || r.id===S.uid ? (champ ? champ.name : "—") : "Hidden"}),
+      h("td",{class:"n",text:r.n+"/63"}), h("td",{class:"n"},h("strong",{text:r.score})), h("td",{class:"n",text:r.max}));
+  }));
+  out.push(h("div",{class:"lb-box"}, h("table",{class:"lb"},
+    h("thead",null,h("tr",null, h("th",{text:"#"}), h("th",{text:"Bracket"}), h("th",{text:"Champion pick"}), h("th",{class:"n",text:"Picks"}), h("th",{class:"n",text:"Points"}), h("th",{class:"n",text:"Max"}))), tbody)));
+  return out;
+}
+function viewSetup(){
+  const cfg = S.cfg || {}, regions = cfg.regions || [{},{},{},{}], teams = cfg.teams || [];
+  const cards = [0,1,2,3].map(R => {
+    const lines = Array.from({length:16},(_,k)=>{ const t = teams[R*16+k]; return t ? (t.seed ? t.seed+" " : "")+t.name : ""; }).join("\n").replace(/\n+$/,"");
+    return h("div",{class:"card"}, h("h3",{text:"Region "+(R+1)}),
+      h("label",{class:"fld",for:"rn"+R},"Region name", h("input",{type:"text",id:"rn"+R,value:(regions[R]&&regions[R].name)||""})),
+      h("label",{class:"fld",for:"rt"+R},"16 teams, top to bottom", h("textarea",{id:"rt"+R,rows:"16"}, lines)));
+  });
+  const t = lockTime();
+  const local = t ? new Date(t.getTime() - t.getTimezoneOffset()*60000).toISOString().slice(0,16) : "";
+  return [
+    h("p",{class:"help",text:"Enter each region's 16 teams in bracket order, one per line, with the seed first if the team has one. Lines 1–2 play each other in the first round, then 3–4, and so on. Region 1 meets Region 2 in one national semifinal, and Region 3 meets Region 4 in the other."}),
+    h("div",{class:"row"}, h("label",{class:"fld",for:"lockAt"},"Picks lock at (your local time)", h("input",{type:"datetime-local",id:"lockAt",value:local})),
+      h("span",{class:"spacer"}), h("span",{class:"status",id:"setupStatus",text:S.cfgSaved ? "Field is published." : "Not saved yet. Click Save field to go live."}), h("button",{class:"btn primary",type:"button",onclick:saveSetup,text:"Save field"})),
+    h("div",{class:"setup-grid"}, cards)];
+}
+async function saveSetup(){
+  const st = document.getElementById("setupStatus"), regions = [], teams = [];
+  for (let R=0;R<4;R++){
+    const name = document.getElementById("rn"+R).value.trim() || "Region "+(R+1);
+    const lines = document.getElementById("rt"+R).value.split("\n").map(s=>s.trim()).filter(Boolean);
+    if (lines.length !== 16){ st.textContent = `${name} has ${lines.length} teams. Each region needs exactly 16.`; return; }
+    regions.push({name});
+    for (const l of lines){ const m = l.match(/^(\d{1,2})[\s.)-]+(.+)$/); teams.push(m ? {seed:Number(m[1]), name:m[2].trim()} : {seed:null, name:l}); }
+  }
+  const lv = document.getElementById("lockAt").value, lockMs = lv ? new Date(lv).getTime() : null;
+  const body = {...(S.cfg||{}), regions, teams, lockAt:lockMs ? new Date(lockMs).toISOString() : null, lockAtMs:lockMs, updatedAt:new Date().toISOString()};
+  st.textContent = "Saving…";
+  try { await S.api.setDoc(ref("bracket/config"), body); st.textContent = "Saved. The bracket is live."; }
+  catch(e){ st.textContent = "Couldn't save. Check that your email is in ADMIN_EMAILS and in the Firestore rules."; }
+}
+
+window.addEventListener("hashchange", setView);
+setInterval(() => { if (S.cfg && lockTime() && !S._lockedSeen && isLocked()){ S._lockedSeen = true; render(); } }, 30000);
+setView();
+boot();
+</script>
+</body>
+</html>
