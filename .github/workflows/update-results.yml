@@ -1,0 +1,25 @@
+name: Update bracket results
+
+on:
+  schedule:
+    # Every 15 minutes, Dec 3–21 (UTC). GitHub may run it a few minutes late.
+    - cron: "*/15 * 3-21 12 *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: update-results
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock firebase-admin@13
+      - run: node scripts/update-results.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
